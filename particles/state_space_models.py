@@ -323,11 +323,11 @@ class Bootstrap(particles.FeynmanKac):
     def T(self):
         return 0 if self.data is None else len(self.data)
 
-    def M0(self, N):
-        return self.ssm.PX0().rvs(size=N)
+    def M0(self):
+        return self.ssm.PX0()
 
     def M(self, t, xp):
-        return self.ssm.PX(t, xp).rvs(size=xp.shape[0])
+        return self.ssm.PX(t, xp)
 
     def logG(self, t, xp, x):
         return self.ssm.PY(t, xp, x).logpdf(self.data[t])
@@ -372,10 +372,10 @@ class GuidedPF(Bootstrap):
     """
 
     def M0(self, N):
-        return self.ssm.proposal0(self.data).rvs(size=N)
+        return self.ssm.proposal0(self.data)
 
     def M(self, t, xp):
-        return self.ssm.proposal(t, xp, self.data).rvs(size=xp.shape[0])
+        return self.ssm.proposal(t, xp, self.data)
 
     def logG(self, t, xp, x):
         if t == 0:

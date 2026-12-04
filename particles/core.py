@@ -111,8 +111,7 @@ class FeynmanKac:
     To actually define a Feynman-Kac model, one must sub-class FeymanKac,
     and define at least the following methods:
 
-        * `M0(self, N)`: returns a collection of N particles generated from the
-          initial distribution M_0.
+        * `M0(self, N)`: returns the initial distribution M_0.
         * `M(self, t, xp)`: generate a collection of N particles at time t,
            generated from the chosen Markov kernel, and given N ancestors (in
            array xp).
@@ -142,12 +141,12 @@ class FeynmanKac:
         cls_name = self.__class__.__name__
         return f'method/property {meth} missing in class {cls_name}'
 
-    def M0(self, N):
-        """Sample N times from initial distribution M_0 of the FK model"""
+    def M0(self):
+        """Initial distribution M_0 of the FK model"""
         raise NotImplementedError(self._error_msg("M0"))
 
     def M(self, t, xp):
-        """Generate X_t according to kernel M_t, conditional on X_{t-1}=xp"""
+        """Distribution of X_t according to kernel M_t, conditional on X_{t-1}=xp"""
         raise NotImplementedError(self._error_msg("M"))
 
     def logG(self, t, xp, x):
@@ -155,12 +154,12 @@ class FeynmanKac:
         raise NotImplementedError(self._error_msg("logG"))
 
     def Gamma0(self, u):
-        """Deterministic function that transform a uniform variate of dimension
+        """Deterministic function that transforms a uniform variate of dimension
         d_x into a random variable with the same distribution as M0."""
         raise NotImplementedError(self._error_msg("Gamma0"))
 
     def Gamma(self, t, xp, u):
-        """Deterministic function that transform a uniform variate of dimension
+        """Deterministic function that transforms a uniform variate of dimension
         d_x into a random variable with the same distribution as M(self, t, xp).
         """
         raise NotImplementedError(self._error_msg("Gamma"))
@@ -318,7 +317,7 @@ class SMC:
             # squeeze: must be (N,) if du=1
             self.X = self.fk.Gamma0(u)
         else:
-            self.X = self.fk.M0(self.N)
+            self.X = self.fk.M0().rvs(self.N)
 
     def reweight_particles(self):
         self.wgts = self.wgts.add(self.fk.logG(self.t, self.Xp, self.X))
@@ -334,7 +333,7 @@ class SMC:
         else:
             self.A = np.arange(self.N)
             self.Xp = self.X
-        self.X = self.fk.M(self.t, self.Xp)
+        self.X = self.fk.M(self.t, self.Xp).rvs()
 
     def resample_move_qmc(self):
         self.rs_flag = True  # we *always* resample in SQMC
